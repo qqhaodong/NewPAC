@@ -1,2 +1,31 @@
 # NewPAC
-Flclash PAC 文件
+
+FlClash PAC 文件。合并结果见 [`proxy.pac`](proxy.pac)。
+
+## 在 FlClash 中使用
+
+1. 下载 [`proxy.pac`](https://raw.githubusercontent.com/qqhaodong/NewPAC/main/proxy.pac)。
+2. 进入 **工具 → 进阶配置 → 网络**，开启「系统代理」和「PAC 模式」，把文件内容写入「PAC 脚本」。
+3. 保留 `%mixed-port%`。FlClash 会在提供脚本时替换为当前混合代理端口。
+
+## 来源与合并
+
+- 以 `proxy-metacubex.pac` 为底稿，沿用其 PAC 格式、匹配顺序和端口占位符。[zed76r/cn-pac Releases](https://github.com/zed76r/cn-pac/releases)
+- 从 `gfw.pac` 读取直连域名、代理域名和本地后缀。去重后把可补充的后缀添加到原数组。底稿的显式规则在冲突时优先，例如 `storage.live.com` 继续直连。[yangmengli/pac Releases](https://github.com/yangmengli/pac/releases)
+
+合并范围是域名和本地后缀。中国 IP 网段及 DNS 判定属于上游 `gfw.pac` 自身的匹配逻辑。
+
+## 更新与复现
+
+维护者的 macOS 登录任务在登录时和登录后每 6 小时检查两个仓库的正式发布。任务校验两个文件的 SHA-256，再生成同一份 PAC 分别用于 FlClash 和本仓库。每次更新提交记录两个上游版本和校验值。若任一上游下载或校验失败，任务会保留上一份结果。
+
+复现某次提交时，用提交记录里的两个具体版本下载 `proxy-metacubex.pac` 和 `gfw.pac`，再从仓库根目录运行以下命令。
+
+```sh
+swiftc -parse-as-library tools/PACMerge.swift tools/RenderPAC.swift -o /tmp/newpac-render
+/tmp/newpac-render proxy-metacubex.pac gfw.pac proxy.pac
+```
+
+## 修改说明与许可
+
+2026 年 12 月 5 日开始，NewPAC 对 `cn-pac` 发布文件的直连和代理后缀数组做增量合并。合并文件按 GPLv3 分发。各上游的署名和原许可见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 和 [`LICENSE`](LICENSE)。
