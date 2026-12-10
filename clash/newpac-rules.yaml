@@ -1,5 +1,5 @@
 # Generated from NewPAC proxy.pac, rule format aligned with the CatNet subscription.
-# Source: D:/Code_Project/NewPAC/proxy.pac
+# Source: proxy.pac
 # Counts: direct 5654 suffixes + 88 exacts, proxy 34 suffixes + 1 exacts.
 rules:
     - 'IP-CIDR,10.0.0.0/8,DIRECT,no-resolve'

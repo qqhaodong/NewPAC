@@ -57,7 +57,7 @@ rules.push(`MATCH,${group}`);
 
 const header = [
   '# Generated from NewPAC proxy.pac, rule format aligned with the CatNet subscription.',
-  `# Source: ${pacPath.replace(/\\/g, '/')}`,
+  `# Source: ${pacPath.replace(/\\/g, '/').split('/').pop()}`,
   `# Counts: direct ${directSuffixes.length} suffixes + ${directExacts.length} exacts, proxy ${proxySuffixes.length} suffixes + ${proxyExacts.length} exacts.`,
   'rules:',
 ];
