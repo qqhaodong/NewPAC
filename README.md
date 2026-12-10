@@ -37,12 +37,12 @@ node tools/render_pac.mjs proxy-metacubex.pac gfw.pac proxy.pac
 `clash/newpac-rules.yaml` 由 `proxy.pac` 生成，格式参照 CatNet 订阅的内联规则表：
 
 ```sh
-node tools/pac_to_clash.mjs proxy.pac clash/newpac-rules.yaml --group CatNet
+node tools/pac_to_clash.mjs proxy.pac clash/newpac-rules.yaml --group PROXY
 ```
 
-优先级沿用 PAC：内网 IP、代理域名、直连域名、默认代理。规则表以唯一的 `MATCH,CatNet` 结尾，注入到订阅最前时后续订阅规则不会再被命中，判定完全由本仓库决定；`--group` 只改目标策略组名，不改变判定。
+优先级沿用 PAC：内网 IP、代理域名、直连域名、默认代理。规则表以唯一的 `MATCH,PROXY` 结尾，注入到订阅最前时后续订阅规则不会再被命中，判定完全由本仓库决定；`--group` 只改目标策略组名，不改变判定。这里的 `PROXY` 是本机自建订阅里已有的策略组，CatNet 只被用作规则书写格式的参照。
 
-维护它的 Windows 机器用 `D:\Code_Project\NewPAC-sync\sync.ps1` 作为计划任务入口，每天 01:00 检查两个上游、重跑合并、重生成 Clash 规则并推送，然后用 `install-clash-profile.mjs` 刷新本机 Clash Verge 里那个复用 CatNet 订阅、规则由本仓库接管的订阅节点。任一上游下载或校验失败时保留上一份结果，规则数量骤降超过 10% 也会中止。
+维护它的 Windows 机器用 `D:\Code_Project\NewPAC-sync\sync.ps1` 作为计划任务入口，每天 01:00 检查两个上游、重跑合并、重生成 Clash 规则并推送，然后用 `install-clash-profile.mjs` 刷新本机 Clash Verge 里那个复用自建订阅 URL、规则由本仓库接管的订阅节点。任一上游下载或校验失败时保留上一份结果，规则数量骤降超过 10% 也会中止。
 
 ## 修改说明与许可
 
