@@ -40,9 +40,28 @@ node tools/render_pac.mjs proxy-metacubex.pac gfw.pac proxy.pac
 node tools/pac_to_clash.mjs proxy.pac clash/newpac-rules.yaml --group PROXY
 ```
 
-优先级沿用 PAC：内网 IP、代理域名、直连域名、默认代理。规则表以唯一的 `MATCH,PROXY` 结尾，注入到订阅最前时后续订阅规则不会再被命中，判定完全由本仓库决定；`--group` 只改目标策略组名，不改变判定。这里的 `PROXY` 是本机自建订阅里已有的策略组，CatNet 只被用作规则书写格式的参照。
+优先级沿用 PAC：内网 IP、代理域名、直连域名、默认代理。规则表以唯一的 `MATCH,PROXY` 结尾，注入订阅后其原有的后续规则不会再被求值，判定完全由本仓库决定；`--group` 只改目标策略组名，不改变判定。这里的 `PROXY` 是订阅配置里已有的策略组，CatNet 只被用作规则书写格式的参照。
 
-维护它的 Windows 机器用 `D:\Code_Project\NewPAC-sync\sync.ps1` 作为计划任务入口，每天 01:00 检查两个上游、重跑合并、重生成 Clash 规则并推送，然后用 `install-clash-profile.mjs` 刷新本机 Clash Verge 里那个复用自建订阅 URL、规则由本仓库接管的订阅节点。任一上游下载或校验失败时保留上一份结果，规则数量骤降超过 10% 也会中止。
+## 订阅服务端
+
+规则不写进任何一台客户端机器，而是写进服务器上的订阅文件。`server/refresh-sub-rules.sh` 从本仓库拉取 `clash/newpac-rules.yaml`，替换订阅配置里 `rules:` 之后的内容，`proxies` 和 `proxy-groups` 原样保留：
+
+```sh
+sh server/refresh-sub-rules.sh /srv/caddy/sub/<token>/clash.yaml          # 写回
+sh server/refresh-sub-rules.sh /srv/caddy/sub/<token>/clash.yaml --check  # 只报漂移
+```
+
+拉取失败、载荷头部不符、规则数低于 1000、MATCH 目标组不存在、或 `rules:` 之前的部分丢失，都会保留原文件不改。写回时留一份 `<file>.bak-newpac`。
+
+配合计划任务，例如下面这行在每天 02:00 拉一次（晚于本地 01:00 的合并推送）：
+
+```cron
+0 2 * * * /usr/bin/sh /opt/newpac/refresh-sub-rules.sh /srv/caddy/sub/<token>/clash.yaml >> /var/log/newpac-sub.log 2>&1
+```
+
+如果订阅文件本身还被别的过程按小时重新生成，把本脚本挂在那个过程之后（或整点后 5 分钟）即可，重复执行是幂等的。
+
+本机的 Windows 计划任务在 01:00 检查两个上游、重跑合并、重生成 `clash/newpac-rules.yaml` 并推送 GitHub，入口是 `D:\Code_Project\NewPAC-sync\sync.ps1`。任一上游下载或校验失败时保留上一份结果，规则数量骤降超过 10% 也会中止。
 
 ## 修改说明与许可
 
