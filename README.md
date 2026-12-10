@@ -32,7 +32,17 @@ swiftc -parse-as-library tools/PACMerge.swift tools/RenderPAC.swift -o /tmp/newp
 node tools/render_pac.mjs proxy-metacubex.pac gfw.pac proxy.pac
 ```
 
-维护它的 Windows 机器用 `D:\Code_Project\NewPAC-sync\sync.ps1` 作为计划任务入口，每天 01:00 检查两个上游、重跑合并并推送。任一上游下载或校验失败时保留上一份结果，规则数量骤降超过 10% 也会中止。
+## 派生的 Clash 规则
+
+`clash/newpac-rules.yaml` 由 `proxy.pac` 生成，格式参照 CatNet 订阅的内联规则表：
+
+```sh
+node tools/pac_to_clash.mjs proxy.pac clash/newpac-rules.yaml --group CatNet
+```
+
+优先级沿用 PAC：内网 IP、代理域名、直连域名、默认代理。规则表以唯一的 `MATCH,CatNet` 结尾，注入到订阅最前时后续订阅规则不会再被命中，判定完全由本仓库决定；`--group` 只改目标策略组名，不改变判定。
+
+维护它的 Windows 机器用 `D:\Code_Project\NewPAC-sync\sync.ps1` 作为计划任务入口，每天 01:00 检查两个上游、重跑合并、重生成 Clash 规则并推送。任一上游下载或校验失败时保留上一份结果，规则数量骤降超过 10% 也会中止。
 
 ## 修改说明与许可
 
