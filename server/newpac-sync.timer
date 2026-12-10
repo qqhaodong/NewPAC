@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the NewPAC sync daily
+
+[Timer]
+# 02:00 server time, after the upstream repositories publish their weekly builds.
+OnCalendar=*-*-* 02:00:00
+RandomizedDelaySec=300
+Persistent=true
+
+[Install]
+WantedBy=timers.target

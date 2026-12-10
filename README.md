@@ -63,6 +63,23 @@ sh server/refresh-sub-rules.sh /srv/caddy/sub/<token>/clash.yaml --check  # 只�
 
 本机的 Windows 计划任务在 01:00 检查两个上游、重跑合并、重生成 `clash/newpac-rules.yaml` 并推送 GitHub，入口是 `D:\Code_Project\NewPAC-sync\sync.ps1`。任一上游下载或校验失败时保留上一份结果，规则数量骤降超过 10% 也会中止。
 
+## 搬到服务器上的同一件事
+
+`server/newpac-sync.mjs` 是这条流水线的 Node 实现，覆盖 Windows 版的全部判定：查两个上游发布、下载并核对字节数与 SHA-256、复用 `tools/render_pac.mjs` 合并、检查 `FindProxyForURL`/`%mixed-port%`/LF/规则数、骤降保护、按同一格式提交并推送。它只依赖 Node 18+ 和 git，不依赖 jq 或 Swift。
+
+设 `NEWPAC_SUB_FILE` 后，同一次运行还会把订阅文件里 `rules:` 之后的内容换成新生成的规则，`proxies` 与 `proxy-groups` 原样保留，并留一份 `.bak-newpac`。
+
+```sh
+git clone https://github.com/qqhaodong/NewPAC /opt/newpac/NewPAC
+useradd -r -s /usr/sbin/nologin newpac
+cp /opt/newpac/NewPAC/server/newpac-sync.example.env /opt/newpac/newpac.env
+install -m 644 /opt/newpac/NewPAC/server/newpac-sync.{service,timer} /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now newpac-sync.timer
+node /opt/newpac/NewPAC/server/newpac-sync.mjs --dry-run   # 先空跑一次
+```
+
+推送需要这台机器上的 GitHub 凭据（PAT 走 `git credential approve`，或给 `git@github.com` 配 deploy key 并把 remote 改成 SSH）。空跑通过、确认无误后再启用定时器；如果同一个任务还在别的机器上跑，先把那边停用，避免两边互相覆盖式重推。
+
 ## 修改说明与许可
 
 2026 年 12 月 5 日开始，NewPAC 对 `cn-pac` 发布文件的直连和代理后缀数组做增量合并。合并文件按 GPLv3 分发。各上游的署名和原许可见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 和 [`LICENSE`](LICENSE)。

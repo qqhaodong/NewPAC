@@ -1,0 +1,19 @@
+[Unit]
+Description=NewPAC upstream sync, merge and publish
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/newpac/newpac.env
+ExecStart=/usr/bin/env node /opt/newpac/NewPAC/server/newpac-sync.mjs
+User=newpac
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=true
+# The subscription file lives outside these paths, extend this list when NEWPAC_SUB_FILE is set.
+ReadWritePaths=/opt/newpac /var/lib/newpac-sync /var/log
+
+[Install]
+WantedBy=multi-user.target
