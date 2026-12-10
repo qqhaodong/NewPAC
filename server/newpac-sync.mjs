@@ -179,9 +179,16 @@ try {
   if (fetchRes.status !== 0) {
     log(`git fetch failed, remote state unknown: ${fetchRes.output.join(' | ')}`, 'WARN');
     needPush = true;
-  } else if (git(['rev-list', '--count', `${cfg.remote}/${cfg.branch}..${cfg.branch}`]).output[0] !== '0') {
-    log('local commits are ahead of the remote');
-    needPush = true;
+  } else {
+    // Keep this clone level with GitHub; a diverged clone would pile up commits that can never push.
+    const pull = git(['pull', '--ff-only', cfg.remote, cfg.branch], { allowFail: true, timeout: 180000 });
+    if (pull.status !== 0) {
+      throw new Error(`git pull --ff-only failed, this clone has diverged from ${cfg.remote}: ${pull.output.join(' | ')}`);
+    }
+    if (git(['rev-list', '--count', `${cfg.remote}/${cfg.branch}..${cfg.branch}`]).output[0] !== '0') {
+      log('local commits are ahead of the remote');
+      needPush = true;
+    }
   }
 
   const history = git(['log', '-n', '40', '--pretty=%s%n%b']).output.join('\n');
