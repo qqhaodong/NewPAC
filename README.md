@@ -71,12 +71,15 @@ sh server/refresh-sub-rules.sh /srv/caddy/sub/<token>/clash.yaml --check  # 只�
 
 ```sh
 git clone https://github.com/qqhaodong/NewPAC /opt/newpac/NewPAC
-useradd -r -s /usr/sbin/nologin newpac
+git -C /opt/newpac/NewPAC remote set-url origin git@github.com:qqhaodong/NewPAC.git
+git -C /opt/newpac/NewPAC config core.sshCommand 'ssh -i /root/.ssh/newpac_deploy -o IdentitiesOnly=yes'
 cp /opt/newpac/NewPAC/server/newpac-sync.example.env /opt/newpac/newpac.env
 install -m 644 /opt/newpac/NewPAC/server/newpac-sync.{service,timer} /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now newpac-sync.timer
 node /opt/newpac/NewPAC/server/newpac-sync.mjs --dry-run   # 先空跑一次
 ```
+
+单元以 root 运行，因为要写的 `/opt/sub`、`/var/log` 都是 root 属主；推送用 `/root/.ssh/newpac_deploy` 这把 deploy key（在仓库 Settings → Deploy keys 里勾选 Allow write access）。
 
 推送需要这台机器上的 GitHub 凭据（PAT 走 `git credential approve`，或给 `git@github.com` 配 deploy key 并把 remote 改成 SSH）。空跑通过、确认无误后再启用定时器；如果同一个任务还在别的机器上跑，先把那边停用，避免两边互相覆盖式重推。
 

@@ -7,13 +7,12 @@ Wants=network-online.target
 Type=oneshot
 EnvironmentFile=/opt/newpac/newpac.env
 ExecStart=/usr/bin/env node /opt/newpac/NewPAC/server/newpac-sync.mjs
-User=newpac
+User=root
 NoNewPrivileges=true
-ProtectSystem=full
+ProtectSystem=off
 ProtectHome=read-only
 PrivateTmp=true
-# The subscription file lives outside these paths, extend this list when NEWPAC_SUB_FILE is set.
-ReadWritePaths=/opt/newpac /var/lib/newpac-sync /var/log
+ReadWritePaths=/opt/newpac /opt/sub /var/lib/newpac-sync /var/log
 
 [Install]
 WantedBy=multi-user.target
