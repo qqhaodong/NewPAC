@@ -26,6 +26,14 @@ swiftc -parse-as-library tools/PACMerge.swift tools/RenderPAC.swift -o /tmp/newp
 /tmp/newpac-render proxy-metacubex.pac gfw.pac proxy.pac
 ```
 
+没有 Swift 工具链时可用等价的 Node 实现，输出与上面逐字节一致：
+
+```sh
+node tools/render_pac.mjs proxy-metacubex.pac gfw.pac proxy.pac
+```
+
+维护它的 Windows 机器用 `D:\Code_Project\NewPAC-sync\sync.ps1` 作为计划任务入口，每天 01:00 检查两个上游、重跑合并并推送。任一上游下载或校验失败时保留上一份结果，规则数量骤降超过 10% 也会中止。
+
 ## 修改说明与许可
 
 2026 年 12 月 5 日开始，NewPAC 对 `cn-pac` 发布文件的直连和代理后缀数组做增量合并。合并文件按 GPLv3 分发。各上游的署名和原许可见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 和 [`LICENSE`](LICENSE)。
