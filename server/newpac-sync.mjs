@@ -47,6 +47,7 @@ const flags = {
   repo: (() => { const i = argv.indexOf('--repo'); return i >= 0 ? argv[i + 1] : null; })(),
 };
 if (flags.repo) cfg.repo = flags.repo;
+cfg.dryRun = flags.dryRun;
 
 function log(message, level = 'INFO') {
   const line = `${new Date().toISOString().replace('T', ' ').slice(0, 19)}  [${level}]  ${message}`;
