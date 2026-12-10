@@ -67,7 +67,7 @@ sh server/refresh-sub-rules.sh /srv/caddy/sub/<token>/clash.yaml --check  # 只�
 
 `server/newpac-sync.mjs` 是这条流水线的 Node 实现，覆盖 Windows 版的全部判定：查两个上游发布、下载并核对字节数与 SHA-256、复用 `tools/render_pac.mjs` 合并、检查 `FindProxyForURL`/`%mixed-port%`/LF/规则数、骤降保护、按同一格式提交并推送。它只依赖 Node 18+ 和 git，不依赖 jq 或 Swift。
 
-设 `NEWPAC_SUB_FILE` 后，同一次运行还会把订阅文件里 `rules:` 之后的内容换成新生成的规则，`proxies` 与 `proxy-groups` 原样保留，并留一份 `.bak-newpac`。
+设 `NEWPAC_SUB_FILE` 后，同一次运行还会把订阅文件里 `rules:` 之后的内容换成新生成的规则，`proxies` 与 `proxy-groups` 原样保留，并留一份 `.bak-newpac`。设 `NEWPAC_RULES_EXPORT` 则把规则复制到一个本地路径，供订阅生成器直接读取，这样每 30 分钟一次的生成不需要联网。
 
 ```sh
 git clone https://github.com/qqhaodong/NewPAC /opt/newpac/NewPAC

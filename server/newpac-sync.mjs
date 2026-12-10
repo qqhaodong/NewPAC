@@ -33,6 +33,7 @@ const cfg = {
   gfwAsset: 'gfw.pac',
   clashGroup: process.env.NEWPAC_CLASH_GROUP || 'PROXY',
   rulesRel: 'clash/newpac-rules.yaml',
+  rulesExport: process.env.NEWPAC_RULES_EXPORT || '',
   subFile: process.env.NEWPAC_SUB_FILE || '',
   maxRemovalRatio: Number(process.env.NEWPAC_MAX_REMOVAL_RATIO || '0.10'),
   networkAttempts: Number(process.env.NEWPAC_NETWORK_ATTEMPTS || '3'),
@@ -263,6 +264,27 @@ try {
     }
   } else {
     log('clash rules unchanged');
+  }
+
+  if (cfg.rulesExport) {
+    const src = path.join(cfg.repo, cfg.rulesRel);
+    const text = fs.readFileSync(src, 'utf8');
+    const body = text.split('\n').filter((l) => /^ {4}- '/.test(l));
+    const match = body.filter((l) => /'MATCH,/.test(l));
+    if (body.length < 1000 || match.length !== 1) {
+      throw new Error(`refusing to export rules: ${body.length} lines, ${match.length} MATCH`);
+    }
+    if (fs.existsSync(cfg.rulesExport) && fs.readFileSync(cfg.rulesExport, 'utf8') === text) {
+      log(`rules export already current: ${cfg.rulesExport}`);
+    } else if (cfg.dryRun) {
+      log(`dry-run: would export ${body.length} rules to ${cfg.rulesExport}`);
+    } else {
+      fs.mkdirSync(path.dirname(cfg.rulesExport), { recursive: true });
+      const tmp = cfg.rulesExport + '.tmp';
+      fs.writeFileSync(tmp, text);
+      fs.renameSync(tmp, cfg.rulesExport);
+      log(`rules exported: ${cfg.rulesExport} (${body.length} rules)`);
+    }
   }
 
   if (cfg.subFile) {
