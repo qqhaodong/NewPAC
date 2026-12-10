@@ -120,13 +120,14 @@ function arrayMembers(text, name) {
   return m ? JSON.parse(m[1]) : null;
 }
 
-function checkPac(file, minDirect) {
+function checkPac(file, minDirect, opts = {}) {
   const text = fs.readFileSync(file, 'utf8');
   const direct = arrayMembers(text, 'directDomainSuffixes');
   const proxy = arrayMembers(text, 'proxyDomainSuffixes');
   if (!/function\s+FindProxyForURL/.test(text)) throw new Error(`${path.basename(file)} is missing FindProxyForURL`);
   if (!/%mixed-port%/.test(text)) throw new Error(`${path.basename(file)} is missing the %mixed-port% placeholder`);
-  if (/\r/.test(text)) throw new Error(`${path.basename(file)} contains CRLF, LF only is expected`);
+  // Only generated output is checked for endings: a Windows checkout holds CRLF in the working tree.
+  if (!opts.allowCRLF && /\r/.test(text)) throw new Error(`${path.basename(file)} contains CRLF, LF only is expected`);
   if (!direct || !proxy) throw new Error(`${path.basename(file)} is missing a rule array`);
   if (direct.length < minDirect || proxy.length < 1) {
     throw new Error(`unexpected counts in ${path.basename(file)}: direct ${direct.length} / proxy ${proxy.length}`);
@@ -212,7 +213,7 @@ try {
     log(`merge output: ${(render.stdout || '').trim()}`);
 
     const pacFile = path.join(cfg.repo, 'proxy.pac');
-    const oldCounts = checkPac(pacFile, 100);
+    const oldCounts = checkPac(pacFile, 100, { allowCRLF: true });
     const minDirect = Math.max(100, Math.floor(oldCounts.direct * (1 - cfg.maxRemovalRatio)));
     const newCounts = checkPac(rendered, minDirect);
     if (newCounts.proxy < Math.floor(oldCounts.proxy * (1 - cfg.maxRemovalRatio))) {
