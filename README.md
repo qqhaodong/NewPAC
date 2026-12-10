@@ -72,7 +72,7 @@ sh server/refresh-sub-rules.sh /srv/caddy/sub/<token>/clash.yaml --check  # Âè™Ê
 ```sh
 git clone https://github.com/qqhaodong/NewPAC /opt/newpac/NewPAC
 git -C /opt/newpac/NewPAC remote set-url origin git@github.com:qqhaodong/NewPAC.git
-git -C /opt/newpac/NewPAC config core.sshCommand 'ssh -i /root/.ssh/newpac_deploy -o IdentitiesOnly=yes'
+git -C /opt/newpac/NewPAC config core.sshCommand 'ssh -i /root/.ssh/newpac_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new'
 cp /opt/newpac/NewPAC/server/newpac-sync.example.env /opt/newpac/newpac.env
 install -m 644 /opt/newpac/NewPAC/server/newpac-sync.{service,timer} /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now newpac-sync.timer
